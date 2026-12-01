@@ -1,10 +1,12 @@
-// Attached only to the former GitHub Pages project paths on fyapeng.com.
+// Routes are limited to the former project URLs and reader directory on fyapeng.com.
 const sites = new Map(Object.entries({
   ume: "理解现代经济学", senlab: "文献星图", nber: "NBER Weekly", top5papers: "五大期刊",
   healthecon: "健康经济学研究观察", "senecon-see": "结构估计导论", "senecon-ote": "最优运输理论",
   cuelab: "CueLab", "wechat-editor": "公众号排版编辑器", liuren: "小六壬起卦",
   liuyao: "六爻排盘", xliuren: "小六壬起卦",
 }));
+const migrated = new Set(["ume", "senlab", "nber", "top5papers", "healthecon", "wechat-editor", "senecon-see", "senecon-ote"]);
+const withBrowserData = new Set(["ume", "wechat-editor", "nber"]);
 const launch = Date.parse("2026-12-01T12:31:37Z");
 const cutoff = launch + 90 * 24 * 60 * 60 * 1000;
 const displayDate = new Intl.DateTimeFormat("zh-CN", {
@@ -50,11 +52,20 @@ function escapeAttribute(value) {
 }
 export function handle(request, now = Date.now()) {
   const old = new URL(request.url);
-  const project = old.pathname.split("/")[1];
-  if (old.hostname !== "fyapeng.com" || !sites.has(project)) return null;
-  const target = new URL("https://" + project + ".fyapeng.com");
-  target.pathname = old.pathname.slice(project.length + 1) || "/";
+  const personalPath = old.hostname === "fyapeng.com";
+  const project = personalPath ? old.pathname.split("/")[1] : old.hostname.split(".")[0];
+  if (personalPath && project === "sencium") {
+    const destination = new URL("https://sencium.org");
+    destination.pathname = old.pathname.slice("/sencium".length) || "/";
+    destination.search = old.search;
+    return Response.redirect(destination.href, 308);
+  }
+  if (personalPath ? !sites.has(project) : !migrated.has(project) || old.hostname !== project + ".fyapeng.com") return null;
+  const target = new URL("https://" + project + (migrated.has(project) ? ".sencium.org" : ".fyapeng.com"));
+  target.pathname = personalPath ? old.pathname.slice(project.length + 1) || "/" : old.pathname;
   target.search = old.search;
+  // Existing books and external citations retain their full destination, including URL fragments inherited by browsers.
+  if (!personalPath && !withBrowserData.has(project)) return Response.redirect(target.href, 308);
   const isPage = !/\/[^/]*\.[^/]+$/.test(target.pathname) || /\.html?$/i.test(target.pathname);
   const accept = request.headers.get("Accept") || "*/*";
   if (now >= cutoff || !isPage || !/text\/html|\*\/\*/i.test(accept) || !["GET", "HEAD"].includes(request.method)) {
@@ -62,7 +73,7 @@ export function handle(request, now = Date.now()) {
       Location: target.href, "Cache-Control": now >= cutoff ? "public, max-age=86400" : "no-store",
     }});
   }
-  const backup = ["ume", "wechat-editor", "nber"].includes(project)
+  const backup = withBrowserData.has(project)
     ? '<p id="backup" data-site="' + project + '" hidden>此浏览器在旧网址保存过内容，可先下载备份。<br></p>' : "";
   const title = sites.get(project);
   const href = escapeAttribute(target.href);

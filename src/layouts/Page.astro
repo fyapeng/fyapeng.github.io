@@ -18,7 +18,7 @@ const paths: Record<Exclude<PageKey, "404">, string> = {
   home: "/",
   research: "/research/",
   teaching: "/teaching/",
-  sencium: "/sencium/",
+  sencium: "https://sencium.org/",
   english: "/en/"
 };
 const nav = [
@@ -116,7 +116,7 @@ const jsonLd = {
         <span aria-hidden="true">·</span>
         <a href={profile.github}>GitHub</a>
         <span aria-hidden="true">·</span>
-        <a href="/sencium/">Sencium 申椿</a>
+        <a href={paths.sencium}>Sencium 申椿</a>
       </p>
       <p>© 2026 付亚鹏 · 更新于 2026 年 11 月</p>
     </footer>
