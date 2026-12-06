@@ -19,15 +19,15 @@ export const profile = {
   sameAs: ["https://github.com/fyapeng"],
   zh: {
     role: "中国社会科学院大学经济学博士研究生",
-    researchFields: ["健康经济学", "产业组织"],
+    researchFields: ["健康经济学", "实证产业组织", "公共经济学"],
     seoDescription:
-      "付亚鹏（Yapeng Fu），中国社会科学院大学经济学博士研究生，研究健康经济学与产业组织，关注医保支付改革（DRG/DIP）、医疗机构行为与医疗控费。"
+      "付亚鹏（Yapeng Fu），中国社会科学院大学经济学院博士研究生，研究领域为健康经济学、实证产业组织与公共经济学，重点关注医疗保险与医疗服务市场的组织与规制。"
   },
   en: {
     role: "Ph.D. Student in Economics, University of Chinese Academy of Social Sciences",
-    researchFields: ["Health economics", "Industrial organization"],
+    researchFields: ["Health economics", "Empirical industrial organization", "Public economics"],
     seoDescription:
-      "Yapeng Fu (付亚鹏) is a Ph.D. student in economics at the University of Chinese Academy of Social Sciences, working on health economics and industrial organization: provider payment reform (DRG/DIP), hospital behavior, and healthcare cost control."
+      "Yapeng Fu (付亚鹏) is a Ph.D. student in Economics at the University of Chinese Academy of Social Sciences, working in health economics, empirical industrial organization, and public economics, with a focus on the organization and regulation of health insurance and healthcare markets."
   }
 } as const;
 

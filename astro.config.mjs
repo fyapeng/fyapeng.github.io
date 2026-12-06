@@ -9,7 +9,8 @@ const legacy = [
   "/essays/heterogeneity-model-misspecification/",
   "/essays/heterogeneous-did-weights/",
   "/essays/optimal-transport-in-economics/",
-  "/unwritten/"
+  "/unwritten/",
+  "/senecon/"
 ];
 
 export default defineConfig({
@@ -18,8 +19,7 @@ export default defineConfig({
   trailingSlash: "always",
   redirects: {
     ...Object.fromEntries(legacy.map((path) => [path, "/"])),
-    "/cv/": "/files/cv_zh.pdf",
-    "/senecon/": "/sencium/"
+    "/cv/": "/files/cv_zh.pdf"
   },
   integrations: [
     sitemap({
