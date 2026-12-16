@@ -1,4 +1,5 @@
 import { defineConfig } from "astro/config";
+import { copyFile, mkdir } from "node:fs/promises";
 import sitemap from "@astrojs/sitemap";
 
 // Pages from earlier versions of the site; send visitors and search engines to the new homepage.
@@ -22,6 +23,18 @@ export default defineConfig({
     "/cv/": "/files/cv_zh.pdf"
   },
   integrations: [
+    {
+      name: "legacy-cv-links",
+      hooks: {
+        async "astro:build:done"({ dir }) {
+          // GitHub Pages serves the former PDF URLs directly. Keep just one source per language.
+          await mkdir(new URL("assets/cv/", dir), { recursive: true });
+          for (const file of ["cv_en.pdf", "cv_zh.pdf"]) {
+            await copyFile(new URL("files/" + file, dir), new URL("assets/cv/" + file, dir));
+          }
+        }
+      }
+    },
     sitemap({
       filter: (page) => !page.includes("/404"),
       i18n: { defaultLocale: "zh", locales: { zh: "zh-CN", en: "en" } }
