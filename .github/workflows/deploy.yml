@@ -41,6 +41,13 @@ jobs:
 
       - name: Build with Astro
         run: npm run build
+      - name: Publish IndexNow verification file
+        if: github.event_name != 'pull_request'
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: |
+          [[ "$INDEXNOW_KEY" =~ ^[a-f0-9]{32}$ ]]
+          printf '%s' "$INDEXNOW_KEY" > "dist/$INDEXNOW_KEY.txt"
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
@@ -58,3 +65,20 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: pages-bundle
+      - run: mkdir -p dist && tar -xf pages-bundle/artifact.tar -C dist
+      - uses: actions/cache@v4
+        with:
+          path: .indexnow
+          key: indexnow-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: indexnow-v1-
+      - name: Notify IndexNow of changed pages
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: node scripts/indexnow.mjs

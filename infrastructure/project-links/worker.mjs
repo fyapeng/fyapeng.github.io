@@ -3,9 +3,10 @@ const sites = new Map(Object.entries({
   ume: "理解现代经济学", senlab: "文献星图", nber: "NBER Weekly", top5papers: "五大期刊",
   healthecon: "健康经济学研究观察", "senecon-see": "结构估计导论", "senecon-ote": "最优运输理论",
   cuelab: "CueLab", "wechat-editor": "公众号排版编辑器", liuren: "小六壬起卦",
-  liuyao: "六爻排盘", xliuren: "小六壬起卦",
+  liuyao: "六爻排盘", xliuren: "小六壬起卦", senfate: "命理", fate: "命理",
+  med: "申椿诊疗手册", ocw: "公开课", methods: "研究方法", senecon: "申椿经济学",
+  sheng: "生", lao: "老", bing: "病", si: "死", life: "生活",
 }));
-const migrated = new Set(["ume", "senlab", "nber", "top5papers", "healthecon", "wechat-editor", "senecon-see", "senecon-ote"]);
 const withBrowserData = new Set(["ume", "wechat-editor", "nber"]);
 const launch = Date.parse("2026-12-01T12:31:37Z");
 const cutoff = launch + 90 * 24 * 60 * 60 * 1000;
@@ -60,12 +61,14 @@ export function handle(request, now = Date.now()) {
     destination.search = old.search;
     return Response.redirect(destination.href, 308);
   }
-  if (personalPath ? !sites.has(project) : !migrated.has(project) || old.hostname !== project + ".fyapeng.com") return null;
-  const target = new URL("https://" + project + (migrated.has(project) ? ".sencium.org" : ".fyapeng.com"));
+  if (!sites.has(project) || (!personalPath && old.hostname !== project + ".fyapeng.com")) return null;
+  if (personalPath && /^\/senfate\/api(?:\/|$)/.test(old.pathname)) return null;
+  const target = new URL("https://" + (project === "senfate" ? "fate" : project) + ".sencium.org");
   target.pathname = personalPath ? old.pathname.slice(project.length + 1) || "/" : old.pathname;
   target.search = old.search;
   // Existing books and external citations retain their full destination, including URL fragments inherited by browsers.
-  if (!personalPath && !withBrowserData.has(project)) return Response.redirect(target.href, 308);
+  // Keep the promised local export window only for apps with saved browser data.
+  if (!withBrowserData.has(project)) return Response.redirect(target.href, 301);
   const isPage = !/\/[^/]*\.[^/]+$/.test(target.pathname) || /\.html?$/i.test(target.pathname);
   const accept = request.headers.get("Accept") || "*/*";
   if (now >= cutoff || !isPage || !/text\/html|\*\/\*/i.test(accept) || !["GET", "HEAD"].includes(request.method)) {
