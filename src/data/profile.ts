@@ -19,13 +19,13 @@ export const profile = {
     role: "中国社会科学院大学经济学博士研究生",
     researchFields: ["健康经济学", "实证产业组织", "公共经济学"],
     seoDescription:
-      "付亚鹏（Yapeng Fu），中国社会科学院大学经济学院博士研究生，研究领域为健康经济学、实证产业组织与公共经济学，重点关注医疗保险与医疗服务市场的组织与规制。"
+      "付亚鹏（Yapeng Fu），中国社会科学院大学经济学院博士研究生，研究领域为健康经济学、实证产业组织与公共经济学。"
   },
   en: {
     role: "Ph.D. Student in Economics, University of Chinese Academy of Social Sciences",
     researchFields: ["Health economics", "Empirical industrial organization", "Public economics"],
     seoDescription:
-      "Yapeng Fu (付亚鹏) is a Ph.D. student in Economics at the University of Chinese Academy of Social Sciences, working in health economics, empirical industrial organization, and public economics, with a focus on the organization and regulation of health insurance and healthcare markets."
+      "Yapeng Fu (付亚鹏) is a Ph.D. student in Economics at the University of Chinese Academy of Social Sciences, working in health economics, empirical industrial organization, and public economics."
   }
 } as const;
 
