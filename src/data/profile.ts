@@ -13,10 +13,8 @@ export const profile = {
     englishName: "Yapeng Fu"
   },
   email: "i@fyapeng.com",
-  github: "https://github.com/fyapeng",
+  gmail: "ypfu.ee@gmail.com",
   photo: { src: "/images/profile/bio.webp", width: 640, height: 960 },
-  // Add Google Scholar / ORCID profile URLs here once they exist.
-  sameAs: ["https://github.com/fyapeng"],
   zh: {
     role: "中国社会科学院大学经济学博士研究生",
     researchFields: ["健康经济学", "实证产业组织", "公共经济学"],
@@ -32,6 +30,10 @@ export const profile = {
 } as const;
 
 export const publication = {
+  journal: "Journal of Management World",
+  issue: "2026(3), 141–155",
+  talks: ["2nd Camphor Social Security Forum (June 2024)", "8th Annual Meeting of the China Labor Economists Forum (July 2024)"],
+  language: "zh",
   doi: "https://link.cnki.net/doi/10.19744/j.cnki.11-1235/f.2026.0040",
   wechat: "https://mp.weixin.qq.com/s/nJC7JVAfS7oIsPJu7niPKg",
   presentations: ["2024年第二届香樟社会保障论坛", "2024年第八届中国劳动经济学者论坛年会"],
@@ -64,76 +66,67 @@ export const publication = {
 const mingwei = { name: { zh: "付明卫", en: "Mingwei Fu" }, url: advisorUrl, corresponding: true };
 const me = { name: { zh: "付亚鹏", en: "Yapeng Fu" }, me: true };
 
-export const workingPapers = [
+const qinghong = {
+  name: { zh: "何庆红", en: "Qinghong He" },
+  url: "http://ie.cssn.cn/kygz/zaizhixuezhe/202510/t20251028_5921172.shtml"
+};
+const dengqing = { name: { zh: "韩登清", en: "Dengqing Han" } };
+const mingweiCoauthor = { name: mingwei.name, url: mingwei.url };
+
+export const workInProgress = [
   {
-    id: "wp-variation",
-    title: { zh: "医疗实践差异的效率含义", en: "The Efficiency Implications of Medical Practice Variation" },
-    authors: [me, mingwei],
-    date: { zh: "2026 年 10 月", en: "October 2026" },
-    abstract: {
-      zh: "医疗实践差异的效率含义取决于其来源。我们利用一家三级医院的病案与医生组合，建立两层医生共同决定检查的模型，区分病人构成、诊断能力、检查偏好与风险信念，并比较统一标准与调整检查强度的效果。研究发现，不确定病例的医生差异较多来自检查偏好，主任的影响更大，相近疾病内的边际结果与共同临界概率的预测相符，统一风格在固定检查量下增加的检出较少。压缩医生之间的差异与调整检查的整体水平具有不同的效率含义，政策选择取决于边际检查的净收益。"
-    }
+    id: "ratio-regulation",
+    title: { zh: "比值型规制：来自公立医院药占比考核的证据", en: "Ratio-Based Regulation: Evidence from Drug Expenditure Targets in Chinese Public Hospitals" },
+    authors: [qinghong, me, mingweiCoauthor]
   },
   {
+    id: "did-pilots",
+    title: { zh: "择优试点中的双重差分法与平行趋势", en: "Difference-in-Differences and Parallel Trends under Selective Policy Pilots" },
+    authors: [me]
+  },
+  {
+    id: "hospital-tiers",
+    title: { zh: "行政级别标签、属性补贴与分级诊疗的效率", en: "Hospital Tiers, Attribute-Based Subsidies, and the Allocation of Medical Care" },
+    authors: [me, qinghong, mingweiCoauthor]
+  },
+  {
+    id: "vehicle-taxation",
+    title: { zh: "汽车电动化、道路安全与最优税制设计", en: "Vehicle Electrification, Road Safety, and Optimal Taxation" },
+    authors: [me, dengqing]
+  }
+] as const;
+
+// Add a public URL here only after a working paper is released.
+export const publicPaperLinks: Partial<Record<"wp-variation" | "wp-abp", string>> = {};
+
+export const workingPapers = [
+  {
+    language: "zh",
+    id: "wp-variation",
+    title: { zh: "医疗诊断差异的效率含义", en: "The Efficiency Implications of Variation in Medical Diagnosis" },
+    previous: { zh: "医疗实践差异的效率含义", en: "The Efficiency Implications of Medical Practice Variation" },
+    authors: [me, mingwei],
+    date: { zh: "2026 年 12 月", en: "December 2026" },
+    abstract: {
+      en: "Differences in testing rates across physicians are often taken as evidence of waste. Their implications for efficiency depend on what drives them. We use inpatient records and follow-up data on delayed diagnoses from predominantly nonsurgical departments at a large tertiary hospital in China to estimate a Bayesian model of decision-making in two-tier medical teams. Using a common feasible optimum as a benchmark, we compare the sources of variation in testing rates with the sources of allocative inefficiency. Patient assignment explains most of the variation in testing rates but accounts for little welfare loss. Losses arise from a hospital-wide testing threshold that is too low and from gaps in diagnostic ability across teams. Excess testing is particularly common when the cause of symptoms remains unknown. At this stage, attending physicians largely determine the precision of diagnostic signals. Senior physicians set testing thresholds across case types and play the leading role in interpreting evidence when evaluating interventions for patients with confirmed diagnoses. Reducing variation in practice styles alone does little to improve efficiency. The results point to adjusting testing thresholds to clinical uncertainty and improving diagnostic skills at specific stages of care.",
+      zh: "医生之间的诊疗强度离散常被视作资源浪费，但其效率含义取决于差异来自何处。我们依托中国大型三级甲等医院非手术主导科室住院病历与延迟检出追踪，构建两级团队贝叶斯决策模型，在统一的可行最优基准下同步对照检查率方差与配置低效的来源。研究发现，患者分派主导了临床检查率方差，却几乎不造成社会效率损失；真正损耗福利的是全院检查门槛偏宽以及部分团队诊断能力落后，其中症状待查阶段的过度检查尤为集中。住院医疗组内部存在清晰的科层分工：一线主治掌握症状待查阶段的诊断信号精度，主任则在各类病例中主导检查门槛并在确诊病例干预评估中起主要判读作用。仅靠压缩风格离散无力改善效率，唯有依循临床不确定性校准总体门槛并分环节提升能力，才能兼顾质量与控费。"
+    },
+  },
+  {
+    language: "zh",
     id: "wp-abp",
+
     title: { zh: "按属性付费：来自医保支付改革的证据", en: "Attribute-Based Payment: Evidence from Provider Payment Reform" },
     authors: [me, mingwei],
     date: { zh: "2026 年 11 月", en: "November 2026" },
     abstract: {
+      en: "Case-based payment systems often set rates using attributes that providers choose. We study a local reform that introduced treatment type into case classification. We compare payment based on these attributes with a uniform rate. Some patients who would otherwise have received conservative care underwent procedures instead. Only 17% of the increase in procedure use was directly attributable to the additional payment for procedures. Holding insurer spending fixed, the gain in patient net benefit was similar in magnitude to the decline in hospital net benefit. The main effect was therefore a redistribution between hospitals and patients.",
       zh: "医保按病种付费根据病例属性确定支付标准，但部分病例属性由服务供给方而非患者选择。我们建立按属性付费的概念框架，利用一次将治疗方式纳入病例分组的地方改革，研究按属性付费相对于统一付费的福利后果。按属性付费改变了治疗方式的配置，使部分原本接受保守治疗的患者转向操作治疗，但仅有17%的增幅直接来自对操作治疗的额外补偿。在医保支出不变的条件下，患者净收益的提高与医院净收益的下降幅度接近，按属性付费的福利效应主要体现为患者与医院之间的再分配。这为评估医保支付改革提供了理论依据与分析框架。"
     },
+    showPresentations: false,
     presentations: [
-      { venue: "2025年第十一届中国组织经济学研讨会", title: "分解过度医疗：道德风险与说服误导" },
-      { venue: "2025年第八届中国健康经济学论坛", title: "为“标准”付费：医保支付方式改革与供给方诱导需求" }
+      { venue: "2025 年第十一届中国组织经济学研讨会", en: "11th China Conference on Organizational Economics (May 2025)", title: "分解过度医疗：道德风险与说服误导" },
+      { venue: "2025 年第八届中国健康经济学论坛", en: "8th China Health Economics Forum (October 2025)", title: "为“标准”付费：医保支付方式改革与供给方诱导需求" }
     ]
-  }
-] as const;
-
-// Homepage research highlights: headline-style titles and one-line blurbs written for the site,
-// grounded in each paper's discussion of the figure (numbers checked against the papers).
-export const highlights = [
-  {
-    title: "医保按治疗方式分组后，操作更多，两类病例的平均费用都降了",
-    text: "试点公告后，支付分组细化较多的病种，操作比例上升得更快。与此同时，有操作和无操作的住院病例，各自的平均费用都下降了。",
-    figure: "/images/research/abp-treatment-spending.png",
-    width: 1351,
-    height: 653,
-    figureAlt: "试点公告前后，按病种分组细化程度比较操作率，并按是否接受操作比较住院费用的季度变化",
-    paper: "按属性付费：来自医保支付改革的证据",
-    source: "工作论文，2026 年 11 月，图 2",
-    anchor: "/research/#wp-abp"
-  },
-  {
-    title: "差别付费和控费收紧，对患者净收益的作用相反",
-    text: "模型估计显示，单看不同治疗之间的支付差，患者净收益每次住院增加约 204 元。计入同期控费收紧后，改革的合计效应是每次住院净收益减少约 294 元。",
-    figure: "/images/research/abp-patient-benefit.png",
-    width: 1260,
-    height: 630,
-    figureAlt: "模型估计的例均患者净收益变化。支付变化增加 204 元，控费收紧减少 497 元，合计减少 294 元。误差线为 95% 可信区间",
-    paper: "按属性付费：来自医保支付改革的证据",
-    source: "据工作论文（2026 年 11 月）图 6(c)、表 A20 绘制",
-    anchor: "/research/#wp-abp"
-  },
-  {
-    title: "控费改革后，有的病人花得少了，有的反而更多",
-    text: "医保有一条“起付线”，看病花费超过它才开始报销。DRG/DIP 改革后，花费刚过这条线的病人总费用降了，差一点到线的病人总费用反而涨了。",
-    figure: "/images/research/drg-dip-threshold-event.png",
-    width: 3207,
-    height: 1536,
-    figureAlt: "DRG/DIP 改革前后，起付线附近塌陷区间与群聚区间样本人均总费用的事件研究估计",
-    paper: "医保支付改革、道德风险与医疗控费",
-    source: "《管理世界》2026 年第 3 期，图 5",
-    anchor: "/research/#mw-2026"
-  },
-  {
-    title: "检查开多开少，更多取决于医生的习惯",
-    text: "病情还不明确时，医生之间检查开多开少的差别，五到七成来自各自的偏好，和诊断水平有关的不到两成。",
-    figure: "/images/research/pv-variation-sources.png",
-    width: 1368,
-    height: 612,
-    figureAlt: "团队之间检查率差异按病人构成、诊断能力、检查偏好与风险信念的分解",
-    paper: "医疗实践差异的效率含义",
-    source: "工作论文，2026 年 10 月",
-    anchor: "/research/#wp-variation"
   }
 ] as const;

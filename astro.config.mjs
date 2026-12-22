@@ -20,7 +20,7 @@ export default defineConfig({
   trailingSlash: "always",
   redirects: {
     ...Object.fromEntries(legacy.map((path) => [path, "/"])),
-    "/cv/": "/files/cv_zh.pdf"
+    "/cv/": "/files/cv_en.pdf", "/en/research/": "/research/"
   },
   integrations: [
     {
@@ -36,8 +36,8 @@ export default defineConfig({
       }
     },
     sitemap({
-      filter: (page) => !page.includes("/404"),
-      i18n: { defaultLocale: "zh", locales: { zh: "zh-CN", en: "en" } }
+      filter: (page) => ["/", "/research/", "/zh/"].includes(new URL(page).pathname),
+      i18n: { defaultLocale: "en", locales: { zh: "zh-CN", en: "en" } }
     })
   ]
 });

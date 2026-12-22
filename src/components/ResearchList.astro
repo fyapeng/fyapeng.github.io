@@ -1,0 +1,22 @@
+---
+import Papers from "./Papers.astro";
+import { workInProgress, type Locale } from "../data/profile";
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const zh = lang==="zh";
+---
+<section class="group"><h2>{zh?"发表论文":"Publications"}</h2><Papers group="published" lang={lang}/></section>
+<section class="group"><h2>{zh?"工作论文":"Working papers"}</h2><Papers group="working" lang={lang}/><small class="key">* {zh?"通讯作者":"Corresponding author"}</small></section>
+<section class="group progress" id="work-in-progress">
+  <h2>{zh?"进行中的工作":"Work in progress"}</h2>
+  {workInProgress.map(p =>
+    <article id={p.id}>
+      <h3>{p.title[lang]}</h3>
+      <div class="citation authors">
+        {p.authors.map((a,i) => <>{i>0 && (zh?"、":", ")}<span class="author">{
+          "me" in a ? <strong>{a.name[lang]}</strong> : a.name[lang]
+        }</span></>)}
+      </div>
+    </article>
+  )}
+</section>

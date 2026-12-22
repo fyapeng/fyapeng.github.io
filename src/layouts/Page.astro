@@ -1,277 +1,78 @@
 ---
-import { profile, site } from "../data/profile";
+import { profile, site, type Locale } from "../data/profile";
+import "./site.css";
+import Emails from "../components/Emails.astro";
+interface Props { lang: Locale; page: "home" | "research" | "404" }
+const { lang, page } = Astro.props;
+const zh = lang === "zh";
+const home = zh ? "/zh/" : "/";
+const current = page === "research" ? "research/" : "";
 
-type PageKey = "home" | "research" | "teaching" | "english" | "404";
-
-interface Props {
-  page: PageKey;
-  title?: string;
-}
-
-const { page, title: pageTitle } = Astro.props;
-// The site is Chinese; /en/ is a single English bio page, as on many Chinese economists' sites.
-const isZh = page !== "english";
-const p = profile[isZh ? "zh" : "en"];
-const noindex = page === "404";
-
-const paths: Record<Exclude<PageKey, "404">, string> = {
-  home: "/",
-  research: "/research/",
-  teaching: "/teaching/",
-  english: "/en/"
-};
-const nav = [
-  { key: "home", label: "首页", href: paths.home },
-  { key: "research", label: "研究", href: paths.research },
-  { key: "teaching", label: "教学", href: paths.teaching },
-  { key: "cv", label: "简历", href: "/files/cv_zh.pdf" },
-  { key: "english", label: "English", href: paths.english, lang: "en" }
-];
-
-const baseTitle = isZh ? "付亚鹏 Yapeng Fu" : "Yapeng Fu 付亚鹏";
-const title = pageTitle ? `${pageTitle} | 付亚鹏` : baseTitle;
-const canonical = new URL(page === "404" ? "/" : paths[page], site.url).toString();
-const photoUrl = new URL(profile.photo.src, site.url).toString();
-const pairedLanguages = page === "home" || page === "english";
-
-const googleSiteVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
-const bingSiteVerification = import.meta.env.PUBLIC_BING_SITE_VERIFICATION?.trim();
-const cloudflareAnalyticsToken = import.meta.env.PUBLIC_CLOUDFLARE_WEB_ANALYTICS_TOKEN?.trim();
-
-const person = {
-  "@type": "Person",
-  "@id": `${site.url}/#person`,
-  name: isZh ? profile.identity.chineseName : profile.identity.englishName,
-  alternateName: isZh ? profile.identity.englishName : profile.identity.chineseName,
-  url: site.url,
-  email: `mailto:${profile.email}`,
-  image: photoUrl,
-  jobTitle: p.role,
-  affiliation: {
-    "@type": "CollegeOrUniversity",
-    name: isZh ? "中国社会科学院大学" : "University of Chinese Academy of Social Sciences"
-  },
-  knowsAbout: p.researchFields,
-  sameAs: profile.sameAs
-};
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": pairedLanguages ? "ProfilePage" : "WebPage",
-  url: canonical,
-  name: title,
-  inLanguage: isZh ? "zh-CN" : "en",
-  [pairedLanguages ? "mainEntity" : "about"]: person
+const url = site.url + home + current;
+const name = zh ? profile.identity.chineseName : profile.identity.englishName;
+const second = zh ? profile.identity.englishName : profile.identity.chineseName;
+const heading = page === "research" ? (zh ? "研究" : "Research") : page === "404" ? "Page not found" : "";
+const title = heading ? heading + " | " + name : name + " · " + second;
+const locale = zh ? "zh-CN" : "en";
+const analytics = import.meta.env.PUBLIC_CLOUDFLARE_WEB_ANALYTICS_TOKEN;
+const data = {
+  "@context": "https://schema.org", "@type": page === "home" ? "ProfilePage" : "WebPage",
+  name: title, inLanguage: locale, url,
+  [page === "home" ? "mainEntity" : "about"]: {
+    "@type":"Person", "@id":site.url+"/#person", name, alternateName:second,
+    url: site.url, image: site.url+profile.photo.src, email: "mailto:"+profile.email,
+    affiliation: { "@type":"CollegeOrUniversity", name: zh ? "中国社会科学院大学" : "University of Chinese Academy of Social Sciences" },
+    knowsAbout:profile[lang].researchFields, jobTitle:profile[lang].role
+  }
 };
 ---
-
 <!doctype html>
-<html lang={isZh ? "zh-CN" : "en"}>
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={p.seoDescription} />
-    <meta name="author" content="Yapeng Fu / 付亚鹏" />
-    <meta name="robots" content={noindex ? "noindex,follow" : "index,follow"} />
-    {!noindex && <link rel="canonical" href={canonical} />}
-    {pairedLanguages && <link rel="alternate" hreflang="zh-CN" href={new URL("/", site.url).toString()} />}
-    {pairedLanguages && <link rel="alternate" hreflang="en" href={new URL("/en/", site.url).toString()} />}
-    {pairedLanguages && <link rel="alternate" hreflang="x-default" href={new URL("/", site.url).toString()} />}
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <meta property="og:type" content="profile" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={p.seoDescription} />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={photoUrl} />
-    <meta property="og:locale" content={isZh ? "zh_CN" : "en_US"} />
-    <meta name="twitter:card" content="summary" />
-    {googleSiteVerification && <meta name="google-site-verification" content={googleSiteVerification} />}
-    {bingSiteVerification && <meta name="msvalidate.01" content={bingSiteVerification} />}
-    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
-  </head>
-  <body>
-    <header class="site-header">
-      <a class="brand" href="/" lang="zh-CN">付亚鹏<span lang="en">Yapeng Fu</span></a>
-      <nav aria-label="主导航" lang="zh-CN">
-        {
-          nav.map((item) => (
-            <a href={item.href} lang={item.lang} aria-current={item.key === page ? "page" : undefined}>
-              {item.label}
-            </a>
-          ))
-        }
-      </nav>
-    </header>
-
-    <main>
-      <slot />
-    </main>
-
-    <footer class="site-footer">
-      <p>
-        <a href={`mailto:${profile.email}`}>{profile.email}</a>
-        <span aria-hidden="true">·</span>
-        <a href={profile.github}>GitHub</a>
-      </p>
-      <p>© 2026 付亚鹏 · 更新于 2026 年 12 月</p>
-    </footer>
-    <script is:inline>
-      // Links that leave this homepage (other sites, sibling project sites on this domain, PDFs) open in a new tab.
-      (() => {
-        const own = new Set(["/", "/research/", "/teaching/", "/en/"]);
-        for (const a of document.querySelectorAll("a[href]")) {
-          const href = a.getAttribute("href");
-          if (href.startsWith("mailto:") || href.startsWith("#")) continue;
-          const url = new URL(href, location.href);
-          const leaves = url.origin !== location.origin || !own.has(url.pathname);
-          if (leaves) {
-            a.target = "_blank";
-            a.rel = "noopener";
-          }
-        }
-      })();
-    </script>
-    {
-      cloudflareAnalyticsToken && (
-        <script
-          defer
-          src="https://static.cloudflareinsights.com/beacon.min.js"
-          data-cf-beacon={JSON.stringify({ token: cloudflareAnalyticsToken })}
-        />
-      )
-    }
-  </body>
-</html>
-
-<style is:global>
-  :root {
-    --ink: #1d1d1f;
-    --soft: #45464a;
-    --muted: #86868b;
-    --line: #e5e5e7;
-    --accent: #1b3a5c;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
-    --serif: Georgia, "Times New Roman", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: #fff; color: var(--ink); font: 16px/1.8 var(--sans); }
-  a { color: var(--accent); text-decoration: none; }
-  /* Links in running text: always underlined, with a tinted highlight on hover */
-  main p a, main .authors a {
-    color: var(--accent);
-    font-weight: 500;
-    text-decoration: underline;
-    text-decoration-color: rgba(27, 58, 92, .35);
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 4px;
-    border-radius: 2px;
-    transition: background-color .15s, text-decoration-color .15s, color .15s;
-  }
-  main p a:hover, main p a:focus-visible, main .authors a:hover, main .authors a:focus-visible {
-    background: rgba(27, 58, 92, .09);
-    text-decoration-color: var(--accent);
-  }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  img { max-width: 100%; height: auto; display: block; }
-
-  /* Header: centered name + navigation, in the style of classic economist homepages */
-  .site-header { max-width: 920px; margin: 0 auto; padding: 44px 24px 0; text-align: center; }
-  .brand { display: inline-block; color: var(--ink); font-size: 30px; font-weight: 600; letter-spacing: .06em; line-height: 1.3; }
-  .brand:hover { text-decoration: none; }
-  .brand span { margin-left: .6em; font-size: 17px; font-weight: 400; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
-  nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 30px; margin-top: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--line); font-size: 13.5px; letter-spacing: .12em; }
-  nav a { color: var(--muted); padding: 4px 0; border-bottom: 2px solid transparent; }
-  nav a:hover { color: var(--ink); text-decoration: none; }
-  nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
-  nav a:lang(en) { letter-spacing: .04em; }
-
-  main { max-width: 920px; margin: 0 auto; padding: 44px 24px 24px; }
-  h2 { font: 600 21px/1.4 var(--serif); color: var(--accent); margin: 48px 0 18px; }
-  h2:first-child { margin-top: 0; }
-  p { margin: 0 0 14px; color: var(--soft); }
-
-  /* Home: profile card */
-  .profile-card { display: grid; grid-template-columns: 190px 1fr; gap: 44px; align-items: center; }
-  .portrait { width: 190px; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 22%; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.06); }
-  .card-body p { margin: 0; }
-  .eyebrow { font-size: 13px; letter-spacing: .12em; color: var(--muted); }
-  :lang(en) .eyebrow { text-transform: uppercase; font-size: 12px; }
-  .headline { font: 600 28px/1.35 var(--serif); color: var(--ink) !important; margin-top: 6px !important; }
-  .fields { font-size: 16px; color: var(--soft); margin-top: 4px !important; }
-  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-  .btn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border: 1px solid #d2d2d7; border-radius: 999px; font-size: 14px; line-height: 1.2; color: var(--ink); background: #fff; transition: border-color .15s, background-color .15s, color .15s, transform .15s; }
-  .btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  .btn:hover, .btn:focus-visible { border-color: var(--accent); color: var(--accent); text-decoration: none; transform: translateY(-1px); }
-  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .btn-primary:hover, .btn-primary:focus-visible { background: #24507d; border-color: #24507d; color: #fff; }
-  .address { margin-top: 16px !important; font-size: 13px; color: var(--muted); }
-  .bio { margin-top: 32px; max-width: 760px; }
-  .bio p { margin-bottom: 12px; text-align: justify; }
-
-  .highlights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
-  .highlight { display: flex; flex-direction: column; padding: 20px; border: 1px solid var(--line); border-radius: 10px; background: #fff; transition: border-color .15s, box-shadow .15s; }
-  .highlight:hover { border-color: #cfd8e3; box-shadow: 0 10px 28px rgba(27, 58, 92, .08); }
-  .hl-figure { display: flex; align-items: center; justify-content: center; height: 210px; margin-bottom: 16px; }
-  .hl-figure img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
-  .highlight h3 { font: 600 17px/1.5 var(--serif); margin: 0 0 6px; color: var(--ink); }
-  .highlight p { font-size: 14.5px; line-height: 1.8; margin-bottom: 0; flex: 1; }
-  .highlight .more { display: block; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.7; color: var(--ink); }
-  .highlight .more-label { color: var(--muted); margin-right: 2px; }
-  .highlight .more-src { display: block; font-size: 13px; color: var(--muted); }
-  .highlight .more .arrow { display: inline-block; margin-left: 6px; color: var(--accent); transition: transform .15s; }
-  .highlight .more:hover { text-decoration: none; color: var(--accent); }
-  .highlight .more:hover .arrow { transform: translateX(4px); }
-  /* Paper reached from a highlight link */
-  .paper { scroll-margin-top: 24px; }
-  .paper:target { animation: target-flash 2.4s ease-out; border-radius: 8px; }
-  @keyframes target-flash { 0%, 35% { background: #eef3f9; box-shadow: 0 0 0 12px #eef3f9; } 100% { background: transparent; box-shadow: 0 0 0 12px transparent; } }
-
-  /* Papers */
-  .paper { padding: 0 0 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
-  .paper:last-child { border-bottom: 0; }
-  .paper h3 { font: 600 18px/1.5 var(--serif); margin: 0 0 4px; color: var(--ink); }
-  .authors { font-size: 15px; color: var(--soft); }
-  .authors b { font-weight: 600; color: var(--ink); }
-  .meta { font-size: 14px; color: var(--muted); margin-top: 2px; }
-  .meta > * { margin-right: 8px; }
-  .meta em { margin-right: 14px; }
-  .meta a, .meta summary {
-    display: inline-block; padding: 0 10px; border: 1px solid #d2d2d7; border-radius: 999px;
-    font-size: 13px; line-height: 22px; color: var(--accent); background: #fff;
-    transition: background-color .15s, border-color .15s, color .15s;
-  }
-  .meta a:hover, .meta a:focus-visible, .meta summary:hover, .meta summary:focus-visible, details[open] summary {
-    background: var(--accent); border-color: var(--accent); color: #fff; text-decoration: none;
-  }
-  .meta em { font-style: normal; color: var(--soft); }
-  /* Inline <details>: the 摘要 toggle stays on the venue line; the abstract opens as a block below it. */
-  details { display: inline; }
-  summary { cursor: pointer; list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  details p { display: block; margin: 10px 0 0; font-size: 15px; padding: 14px 16px; background: #f7f7f8; border-left: 2px solid var(--accent); }
-  .note { font-size: 13px; color: var(--muted); }
-
-  .entry { display: grid; grid-template-columns: 9em 1fr; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); color: var(--soft); }
-  .entry .when { color: var(--muted); font-size: 14px; padding-top: 2px; }
-
-  .site-footer { max-width: 920px; margin: 40px auto 0; padding: 22px 24px 40px; border-top: 1px solid var(--line); text-align: center; font-size: 13px; color: var(--muted); }
-  .site-footer p { margin: 0 0 4px; color: var(--muted); }
-  .site-footer a { color: var(--muted); }
-  .site-footer span { margin: 0 8px; }
-
-  @media (max-width: 720px) {
-    .site-header { padding-top: 32px; }
-    .brand { font-size: 26px; }
-    .brand span { display: block; margin: 2px 0 0; font-size: 14px; }
-    nav { gap: 2px 20px; font-size: 13px; letter-spacing: .08em; }
-    main { padding-top: 32px; }
-    .profile-card { grid-template-columns: 1fr; gap: 22px; }
-    .portrait { width: 140px; }
-    .headline { font-size: 24px; }
-    .highlights { grid-template-columns: 1fr; }
-    .hl-figure { height: auto; }
-    .entry { grid-template-columns: 1fr; gap: 0; }
-  }
-</style>
+<html lang={locale}>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{title}</title>
+  <meta name="description" content={profile[lang].seoDescription}/>
+  <link rel="icon" href="/favicon.svg"/>
+  <meta property="og:image" content={site.url + profile.photo.src}/>
+  <meta property="og:title" content={title}/>
+  <meta property="og:locale" content={zh ? "zh_CN" : "en_US"}/>
+  <meta property="og:url" content={url}/>
+  <meta name="google-site-verification" content={import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION}/>
+  <meta name="msvalidate.01" content={import.meta.env.PUBLIC_BING_SITE_VERIFICATION}/>
+  {page === "404" ? <meta name="robots" content="noindex"/> : <>
+    <link rel="canonical" href={url}/>
+    <link rel="alternate" hreflang="en" href={site.url + "/" + current}/>
+    {page==="home" && <link rel="alternate" hreflang="zh-CN" href={site.url + "/zh/"}/>}
+    <link rel="alternate" hreflang="x-default" href={site.url + "/" + current}/>
+    <script type="application/ld+json" set:html={JSON.stringify(data)}/>
+  </>}
+</head>
+<body>
+<header lang="en">
+  <a class="name" href="/">Yapeng Fu<span lang="zh-CN">付亚鹏</span></a>
+  <nav aria-label="Main">
+    <a href="/" aria-current={!zh && page==="home"?"page":undefined}>Home</a>
+    <a href="/research/" aria-current={page==="research"?"page":undefined}>Research</a>
+    <a href="/files/cv_en.pdf" target="_blank" rel="noopener">CV</a>
+    <a href="/zh/" lang="zh-CN" aria-current={zh?"page":undefined}>中文</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside aria-label={zh ? "个人信息" : "Profile"}>
+    <img class="portrait" src={profile.photo.src} alt={name} width="640" height="960"/>
+    <div class="contact">
+      <Emails/>
+    </div>
+    <section class="fields">
+      <h2>{zh ? "研究领域" : "Research fields"}</h2>
+      <ul>{profile[lang].researchFields.map(field => <li>{field}</li>)}</ul>
+    </section>
+  </aside>
+  <main><slot/></main>
+  <footer>
+    <h2>{zh?"通讯地址":"Mailing address"}</h2>
+    <address>{zh ? <>中国社会科学院大学经济学院<br/>北京市房山区长于大街 11 号<br/>邮编 102488</> : <>School of Economics<br/>University of Chinese Academy of Social Sciences<br/>No. 11 Changyu Street<br/>Fangshan District<br/>Beijing 102488, China</>}</address>
+  </footer>
+</div>{analytics && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({token:analytics})}/>}
+</body></html>
