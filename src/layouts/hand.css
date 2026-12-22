@@ -1,0 +1,35 @@
+:root{--pen:ComicNeue,Yozai,sans-serif}
+html:root {
+  --serif:var(--pen);
+  --sans:var(--pen);
+}
+html:root :is(h1,h2,.name){font-weight:700;letter-spacing:-.015em}
+html:root .name span {font-size: .68em;letter-spacing:.02em;color:var(--ink)}
+html:root :is(nav [lang],.fields h2,footer h2){font-size:18px}
+html:root nav {font-size:18px}
+html:root .contact{font-size:18px}
+html:root :is(.citation,.fields ul,address){font-size:17px;line-height:1.5}
+html:root :is(.history,.key){font-size:16px}
+html:root summary{font-size:17px}
+html:root .panel{font-size:18px;line-height:1.65}
+html:root .intro p:not(.bio-links){font-size:clamp(19px,1.5vw,20px);line-height:1.55}
+html:lang(zh):root :is(.group h2,.bio h1){font-size:27px;font-weight:400;letter-spacing:.02em}
+html:lang(zh):root .bio p:not(.bio-links){font-size:19px;line-height:1.76;max-width:40em}
+html:lang(zh):root .panel{line-height:1.78;max-width:40em}
+html:lang(zh):root h3{font-size:19px}
+html:lang(zh):root .bio-links{font-size:17px}
+@media(max-width:740px){
+  html:root :is(nav,nav [lang],.contact, .citation, .fields ul, address){font-size:16px}
+  html:root :is(.history,.key){font-size:15px}
+  html:root .intro p:not(.bio-links),html:lang(zh):root .bio p:not(.bio-links){font-size:18px}
+  html:root .panel{font-size:17px}
+  html:lang(zh):root :is(.group h2,.bio h1){font-size:24px}
+}
+html:root:lang(zh) :is(h3,footer h2,.fields h2,summary){
+  font-weight:400;
+  -webkit-text-stroke:.32px currentColor;
+}
+html:root:lang(zh) h3{font-size:20px}
+@media(max-width:740px){
+  html:root:lang(zh) h3{font-size:18px;text-wrap:pretty}
+}

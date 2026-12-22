@@ -1,6 +1,11 @@
 ---
 import { profile, site, type Locale } from "../data/profile";
 import "./site.css";
+import "./hand.css";
+import "./fonts.css";
+import fontSource from "./fonts.css?raw";
+const preload = Array.from(fontSource.matchAll(/url\('([^']+)'\)/g), m => m[1])
+  .filter(url => /comic-(regular|bold)/.test(url));
 import Emails from "../components/Emails.astro";
 interface Props { lang: Locale; page: "home" | "research" | "404" }
 const { lang, page } = Astro.props;
@@ -32,6 +37,10 @@ const data = {
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>{title}</title>
+  {import.meta.env.DEV
+    ? <style is:inline>@font-face{font-family:Yozai;src:url('/.astro/font-cache/Yozai-Medium.ttf');font-display:swap}</style>
+    : <meta name="pen-fonts" content={lang}/>}
+  {preload.map(href => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin="anonymous"/>)}
   <meta name="description" content={profile[lang].seoDescription}/>
   <link rel="icon" href="/favicon.svg"/>
   <meta property="og:image" content={site.url + profile.photo.src}/>
@@ -72,7 +81,7 @@ const data = {
   <main><slot/></main>
   <footer>
     <h2>{zh?"通讯地址":"Mailing address"}</h2>
-    <address>{zh ? <>中国社会科学院大学经济学院<br/>北京市房山区长于大街 11 号<br/>邮编 102488</> : <>School of Economics<br/>University of Chinese Academy of Social Sciences<br/>No. 11 Changyu Street<br/>Fangshan District<br/>Beijing 102488, China</>}</address>
+    <address>{zh ? <>中国社会科学院大学经济学院<br/>北京市房山区长于大街 11 号<br/>邮编 102488</> : <>School of Economics<br/>University of Chinese Academy of <span class="school-end">Social Sciences</span><br/>No. 11 Changyu Street<br/>Fangshan District<br/>Beijing 102488, China</>}</address>
   </footer>
 </div>{analytics && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({token:analytics})}/>}
 </body></html>

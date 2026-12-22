@@ -4,6 +4,12 @@
 
 这个仓库当前只维护新版 Astro 站点。页面内容主要来自 `src/` 中的结构化数据、Markdown 随笔和少量 Astro 页面；旧版站点素材如需保留，放在 `source-assets/`，不参与构建。
 
+## 手写字体与发布
+
+英文首页和中文简介分别位于 `src/components/Home.astro`、`src/pages/zh/index.astro`，论文信息位于 `src/data/profile.ts`。推送到 main 时，GitHub Pages 工作流自动安装字体工具。每次 Astro 构建完成后，`scripts/prepare_fonts.py` 扫描静态页面，将悠哉字体拆为共用字、中文正文和折叠摘要三组 WOFF2。文件名随内容变化，无需手动更新或提交子集。若字体缺字，构建日志会列出字符并中止发布。
+
+本地首次使用需在 Python 环境安装 `python -m pip install -r scripts/font-requirements.txt`，可用环境变量 `FONT_PYTHON` 指定解释器。首次构建或开发时下载并校验悠哉字体 v0.868，缓存于 `.astro/font-cache/`。开发模式使用完整字库，运行 `npm run build` 和 `npm run preview` 检查分包结果。Comic Neue 与两份授权文本保存在 `public/fonts/pen/`。
+
 ## 本地开发
 
 ```powershell
