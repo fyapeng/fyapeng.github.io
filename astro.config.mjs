@@ -1,5 +1,6 @@
 import { defineConfig } from "astro/config";
-import { copyFile, mkdir } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
@@ -41,8 +42,19 @@ export default defineConfig({
         async "astro:build:done"({ dir }) {
           // GitHub Pages serves the former PDF URLs directly. Keep just one source per language.
           await mkdir(new URL("assets/cv/", dir), { recursive: true });
+          const versions = new Map();
           for (const file of ["cv_en.pdf", "cv_zh.pdf"]) {
-            await copyFile(new URL("files/" + file, dir), new URL("assets/cv/" + file, dir));
+            const pdf = new URL("files/" + file, dir);
+            await copyFile(pdf, new URL("assets/cv/" + file, dir));
+            versions.set("/files/" + file, createHash("sha256").update(await readFile(pdf)).digest("hex").slice(0, 12));
+          }
+          // Keep stable PDF endpoints, but bypass cached older editions on download.
+          for (const page of ["index.html", "research/index.html", "zh/index.html", "404.html", "cv/index.html", "cv.html", "en/cv.html"]) {
+            const url = new URL(page, dir);
+            const html = await readFile(url, "utf8");
+            const updated = html.replace(/(href="|url=)(\/files\/cv_(?:en|zh)\.pdf)(?=")/gi,
+              (_, prefix, path) => prefix + path + "?v=" + versions.get(path));
+            if (html !== updated) await writeFile(url, updated);
           }
         }
       }
