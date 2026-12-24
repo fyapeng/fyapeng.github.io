@@ -1,47 +1,28 @@
 ---
-import { workingPapers, publication, type Locale } from "../data/profile";
-interface Props { group: "selected" | "working" | "published"; lang?: Locale }
-const { group, lang="en" } = Astro.props;
-const home = group==="selected";
-const zh = lang==="zh";
+import { publication, type Locale } from "../data/profile";
+interface Props { compact?: boolean; lang?: Locale }
+const { compact = false, lang = "en" } = Astro.props;
+const zh = lang === "zh";
 const pub = publication[lang];
-const entries = [
-  {
-    id: "mw-2026", title: pub.title, authors: pub.authors, language: publication.language,
-    abstract: pub.abstract, date: publication.issue,
-    notes: [zh ? "会议报告："+publication.presentations.join("、")+"。" : "Presented at the "+publication.talks.join(" and the ")+"."], reports: []
-  },
-  ...workingPapers.map(w => ({
-    id:w.id, title:w.title[lang], language:w.language,
-    authors:w.authors.map(a=>({...a,name:a.name[lang]})), date:w.date[lang], abstract:w.abstract[lang],
-    notes:"previous" in w
-      ? [zh ? "曾用名《"+w.previous.zh+"》。" : "Previously circulated as “"+w.previous.en+".”"]
-      : [],
-    reports: "presentations" in w && w.showPresentations ? w.presentations : []
-  }))
-].filter(p=>home || (group==="published")===(p.id==="mw-2026"));
+const presentations = zh
+  ? "会议报告：" + publication.presentations.join("、") + "。"
+  : "Presented at the " + publication.talks.join(" and the ") + ".";
 ---
 <div class="papers">
-  {entries.map(p=>
-    <article id={p.id}>
-      <h3>{p.title}</h3>
-      <div class="citation">
-        <span class="authors">{p.authors.map((a,i)=><>{i>0 && (zh?"、":", ")}<span class="author">{"me" in a ? <strong>{a.name}</strong> : a.name}{"corresponding" in a && <sup title={zh?"通讯作者":"Corresponding author"}>*</sup>}</span></>)}</span>
-        <span class="venue">
-          {p.id==="mw-2026" ? (zh ? pub.venue : <><em>{publication.journal}</em> <span lang="zh-CN">(管理世界)</span>, {p.date}</>) : <>{home && "Working paper, "}{p.date}</>}
-          {!zh && p.language==="zh" && <span class="language"> (in Chinese)</span>}
-        </span>
-      </div>
-      {!home && p.notes.map(note=><p class="history">{note}</p>)}
-      {!home && p.reports.map(t=><p class="history report">
-        {zh ? t.venue : t.en.replace(/ (\(\w+) (\d+\))$/, " $1 $2")}<span lang="zh-CN">《{t.title}》</span>
-      </p>)}
-      {!home && <details>
-        <summary>{zh?"摘要":"Abstract"}</summary>
-        <p class="panel">{p.abstract}</p>
-      </details>}
-    </article>
-  )}
-
-  {home && <small class="key">* Corresponding author</small>}
+  <article id="mw-2026">
+    <h3>{pub.title}</h3>
+    <div class="citation">
+      <span class="authors">{pub.authors.map((a,i)=><>{i>0 && (zh?"、":", ")}<span class="author">{"me" in a ? <strong>{a.name}</strong> : a.name}{"corresponding" in a && <sup title={zh?"通讯作者":"Corresponding author"}>*</sup>}</span></>)}</span>
+      <span class="venue">
+        {zh ? pub.venue : <><em>{publication.journal}</em> <span lang="zh-CN">(管理世界)</span>, {publication.issue}</>}
+        {!zh && publication.language==="zh" && <span class="language"> (in Chinese)</span>}
+      </span>
+    </div>
+    {!compact && <p class="history">{presentations}</p>}
+    {!compact && <details>
+      <summary>{zh?"摘要":"Abstract"}</summary>
+      <p class="panel">{pub.abstract}</p>
+    </details>}
+  </article>
+  <small class="key">* {zh?"通讯作者":"Corresponding author"}</small>
 </div>
