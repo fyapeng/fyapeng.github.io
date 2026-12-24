@@ -23,7 +23,7 @@ npm run preview
 
 - `src/pages/`：页面入口。
   - `/`：中文首页。
-  - `/research/`：发表论文与工作论文。
+  - `/research/`：发表论文。
   - `/recent-research/`：近期研究展示。
   - `/essays/`：随笔列表和随笔详情页。
   - `/cv/`：网页版中文简历。
@@ -50,16 +50,7 @@ npm run preview
 
 ### 研究与论文
 
-论文数据位于 `src/data/papers.ts`。
-
-- `publications`：发表论文。
-- `workingPapers`：工作论文。
-- 作者、题名、DOI、公众号推文、摘要和附件链接均在这里维护。
-- `*` 表示通讯作者，会在研究页面上方说明。
-
-### 近期研究
-
-近期研究卡片位于 `src/data/researchHighlights.ts`。首页只展示第一项，完整列表在 `/recent-research/`。
+已发表论文和首页研究图表由 src/data/profile.ts 中的 publication 和 highlights 维护。
 
 ### 随笔
 

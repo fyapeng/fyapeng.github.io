@@ -1,7 +1,6 @@
 ---
-import { publication, workingPapers } from "../data/profile";
+import { publication } from "../data/profile";
 
-const lang = "zh";
 const isZh = true;
 const pub = publication.zh;
 const sep = "、";
@@ -37,40 +36,6 @@ const sep = "、";
     </ul>
   </div>
 </article>
-<h2>{isZh ? "工作论文" : "Working Papers"}</h2>
-{
-  workingPapers.map((wp) => (
-    <article class="paper" id={wp.id}>
-      <h3>{wp.title[lang]}</h3>
-      <div class="authors">
-        {wp.authors.map((a, i) => (
-          <>
-            {i > 0 && sep}
-            {"me" in a ? <b>{a.name[lang]}</b> : "url" in a ? <a href={a.url}>{a.name[lang]}</a> : a.name[lang]}
-            {"corresponding" in a && "*"}
-          </>
-        ))}
-      </div>
-      <div class="meta">
-        <span>{wp.date[lang]}</span>
-        {wp.abstract[lang] && (
-          <details>
-            <summary>{isZh ? "摘要" : "Abstract"}</summary>
-            <p>{wp.abstract[lang]}</p>
-          </details>
-        )}
-      </div>
-      {"presentations" in wp && (
-        <div class="meta presentations">
-          <span>早期版本宣讲</span>
-          <ul>
-            {wp.presentations.map(({ venue, title }) => <li>{venue}（《{title}》）</li>)}
-          </ul>
-        </div>
-      )}
-    </article>
-  ))
-}
 
 <p class="note">{isZh ? "* 通讯作者" : "* Corresponding author"}</p>
 

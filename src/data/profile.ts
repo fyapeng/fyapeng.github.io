@@ -61,34 +61,6 @@ export const publication = {
   }
 } as const;
 
-const mingwei = { name: { zh: "付明卫", en: "Mingwei Fu" }, url: advisorUrl, corresponding: true };
-const me = { name: { zh: "付亚鹏", en: "Yapeng Fu" }, me: true };
-
-export const workingPapers = [
-  {
-    id: "wp-variation",
-    title: { zh: "医疗实践差异的效率含义", en: "The Efficiency Implications of Medical Practice Variation" },
-    authors: [me, mingwei],
-    date: { zh: "2026 年 10 月", en: "October 2026" },
-    abstract: {
-      zh: "医疗实践差异的效率含义取决于其来源。我们利用一家三级医院的病案与医生组合，建立两层医生共同决定检查的模型，区分病人构成、诊断能力、检查偏好与风险信念，并比较统一标准与调整检查强度的效果。研究发现，不确定病例的医生差异较多来自检查偏好，主任的影响更大，相近疾病内的边际结果与共同临界概率的预测相符，统一风格在固定检查量下增加的检出较少。压缩医生之间的差异与调整检查的整体水平具有不同的效率含义，政策选择取决于边际检查的净收益。"
-    }
-  },
-  {
-    id: "wp-abp",
-    title: { zh: "按属性付费：来自医保支付改革的证据", en: "Attribute-Based Payment: Evidence from Provider Payment Reform" },
-    authors: [me, mingwei, { name: { zh: "袁莎莎", en: "Shasha Yuan" } }],
-    date: { zh: "2026 年 10 月", en: "October 2026" },
-    abstract: {
-      zh: "医保按病种付费根据病例属性确定支付标准，而部分病例属性由服务供给方而非患者选择。我们建立按属性付费的概念框架，利用一次将治疗方式纳入病例分组的地方改革，研究按属性付费相对于统一付费的福利后果。结构估计显示，按属性付费能够缓解手术治疗不足，提高患者健康收益；但手术操作的增加中仅有约18%—27%来自对手术操作的额外补偿，其余来自医患互动实践惯性等非价格因素。反事实模拟发现，在医保支出不变时，边际患者的福利改善主要来自医院净收益的下降，即分组与分值调整的作用主要是医院与患者间的再分配。这为评估医保支付改革提供了分析框架。"
-    },
-    presentations: [
-      { venue: "2025年第十一届中国组织经济学研讨会", title: "分解过度医疗：道德风险与说服误导" },
-      { venue: "2025年第八届中国健康经济学论坛", title: "为“标准”付费：医保支付方式改革与供给方诱导需求" }
-    ]
-  }
-] as const;
-
 // Homepage research highlights: headline-style titles and one-line blurbs written for the site,
 // grounded in each paper's discussion of the figure (numbers checked against the papers).
 export const highlights = [
@@ -102,38 +74,5 @@ export const highlights = [
     paper: "医保支付改革、道德风险与医疗控费",
     source: "《管理世界》2026 年第 3 期，图 5",
     anchor: "/research/#mw-2026"
-  },
-  {
-    title: "医保给不同治疗定价，差价不是越大越好",
-    text: "同一种病，做手术等操作和保守治疗，医保付给医院的钱不一样。研究发现，把这个差价适度拉大对病人更有利，拉得太大反而不好；差价最合适时，比现在每位病人平均多得约 151 元的好处。",
-    figure: "/images/research/abp-policy-curve.png",
-    width: 1220,
-    height: 796,
-    figureAlt: "操作相对保守治疗、高等级相对低等级操作的支付比变化时，患者净收益相对现行三路径的变化",
-    paper: "按属性付费：来自医保支付改革的证据",
-    source: "工作论文，2026 年 10 月",
-    anchor: "/research/#wp-abp"
-  },
-  {
-    title: "爱开检查的医生，查出的病也更多",
-    text: "同一家医院里，有的医生检查开得多，有的开得少。开得多的医生，查出的病也按比例更多，多开的检查并不是白做的。",
-    figure: "/images/research/pv-doctor-test-detect.png",
-    width: 1366,
-    height: 699,
-    figureAlt: "主治与主任医生风险调整后的检查率与每百例住院检出数散点图",
-    paper: "医疗实践差异的效率含义",
-    source: "工作论文，2026 年 10 月",
-    anchor: "/research/#wp-variation"
-  },
-  {
-    title: "检查开多开少，更多取决于医生的习惯",
-    text: "病情还不明确时，医生之间检查开多开少的差别，五到七成来自各自的偏好，和诊断水平有关的不到两成。",
-    figure: "/images/research/pv-variation-sources.png",
-    width: 1368,
-    height: 612,
-    figureAlt: "团队之间检查率差异按病人构成、诊断能力、检查偏好与风险信念的分解",
-    paper: "医疗实践差异的效率含义",
-    source: "工作论文，2026 年 10 月",
-    anchor: "/research/#wp-variation"
   }
 ] as const;
